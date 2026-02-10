@@ -214,3 +214,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# H5 files and other stuff - these are large files that we don't want to track in git [and they wont be too happy if we push their SLO data to github either]
+*data/
