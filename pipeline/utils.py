@@ -3,7 +3,11 @@ import sys
 import inspect
 import cv2
 
+# example: python .\pipeline\utils.py images_to_video .\data\preprocessed\frames\ .\data\videos\testvideo
 def images_to_video(image_folder, output_path, fps=30, compression=1.0):
+    fps = int(fps)
+    compression = float(compression)
+    
     if not output_path.lower().endswith(".mp4"):
         output_path += ".mp4"
 
