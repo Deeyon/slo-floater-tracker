@@ -209,9 +209,3 @@ def preprocess_frames(in_dir, out_dir):
         # if count >= maxcount:
         #     print(f"Preprocessed {count} frames")
         #     break
-
-
-preprocess_frames(
-    "data/extracted/frames",
-    "data/preprocessed/frames"
-)
