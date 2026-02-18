@@ -1,0 +1,37 @@
+{
+    "slo_stream": {
+        "input_id": "slo",
+        "send_images_upon_request": true
+    },
+    "preprocess": [
+        {
+            "name": "normalize",
+            "inputs": {
+                "frames": {"id": "slo", "frames_back": 1}
+            },
+            "outputs": {
+                "normalized": {"id": "norm_out", "path": "results/norm", "format": "png"}
+            },
+            "min": 0.0,
+            "max": 255.0
+        }
+    ],
+    "postprocess": [],
+    "segmentation": {
+        "min_frames": 999999,
+        "techniques": []
+    },
+    "tracker": {
+        "techniques": [
+            {
+                "name": "simple_flow",
+                "inputs": {
+                    "frames": {"id": "norm_out", "frames_back": 2}
+                },
+                "outputs": {
+                    "flow": {"id": "flow_out", "path": "results/flow", "format": "png"}
+                }
+            }
+        ]
+    }
+}
