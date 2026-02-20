@@ -1,209 +1,212 @@
-<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:147.0) Gecko/20100101 Firefox/147.0" version="29.4.0">
-  <diagram id="E1aVKLevpXsAfBQpc_u9" name="Page-1">
-    <mxGraphModel dx="1389" dy="879" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
-      <root>
-        <mxCell id="0" />
-        <mxCell id="1" parent="0" />
-        <mxCell id="10" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;" value="File" vertex="1">
-          <mxGeometry height="110" width="200" x="40" y="40" as="geometry" />
-        </mxCell>
-        <mxCell id="11" parent="10" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ Path: str&#xa;+ IsDefunct: bool (default false)" vertex="1">
-          <mxGeometry height="84" width="200" y="26" as="geometry" />
-        </mxCell>
-        <mxCell id="20" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;" value="FileSet" vertex="1">
-          <mxGeometry height="165" width="240" x="300" y="30" as="geometry" />
-        </mxCell>
-        <mxCell id="21" parent="20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ Files: File[]&#xa;+ depth: number  (default: ∞)&#xa;+ isTemp: boolean" vertex="1">
-          <mxGeometry height="60" width="240" y="30" as="geometry" />
-        </mxCell>
-        <mxCell id="22" parent="20" style="line;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="10" width="240" y="90" as="geometry" />
-        </mxCell>
-        <mxCell id="23" parent="20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ add(file: File): void&#xa;+ delete(): void" vertex="1">
-          <mxGeometry height="55" width="240" y="96" as="geometry" />
-        </mxCell>
-        <mxCell id="30" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;" value="SLOStream" vertex="1">
-          <mxGeometry height="175" width="270" x="600" y="40" as="geometry" />
-        </mxCell>
-        <mxCell id="31" parent="30" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ InputImages: FileSet&#xa;+ SendImagesUponRequest: bool&#xa;- requesting: boolean" vertex="1">
-          <mxGeometry height="64" width="270" y="26" as="geometry" />
-        </mxCell>
-        <mxCell id="32" parent="30" style="line;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="10" width="270" y="90" as="geometry" />
-        </mxCell>
-        <mxCell id="33" parent="30" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ Request(): File | Promise&lt;File&gt;" vertex="1">
-          <mxGeometry height="75" width="270" y="96" as="geometry" />
-        </mxCell>
-        <mxCell id="40" parent="1" style="swimlane;fontStyle=3;align=center;startSize=40;fontSize=13;" value="&lt;&lt;abstract&gt;&gt;&#xa;Technique" vertex="1">
-          <mxGeometry height="210" width="220" x="940" y="40" as="geometry" />
-        </mxCell>
-        <mxCell id="41" parent="40" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ InputFileSets: FileSet[]&#xa;+ OutputFileSets: FileSet[]" vertex="1">
-          <mxGeometry height="55" width="240" y="40" as="geometry" />
-        </mxCell>
-        <mxCell id="42" parent="40" style="line;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="10" width="220" y="95" as="geometry" />
-        </mxCell>
-        <mxCell id="43" parent="40" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;fontStyle=2;" value="+ run(): void  {abstract}" vertex="1">
-          <mxGeometry height="70" width="220" y="101" as="geometry" />
-        </mxCell>
-        <mxCell id="50" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;" value="PCA / DINOv3 / ..." vertex="1">
-          <mxGeometry height="120" width="240" x="970" y="310" as="geometry" />
-        </mxCell>
-        <mxCell id="51" parent="50" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="(inherits InputFileSets, OutputFileSets)" vertex="1">
-          <mxGeometry height="40" width="240" y="26" as="geometry" />
-        </mxCell>
-        <mxCell id="52" parent="50" style="line;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="10" width="240" y="68" as="geometry" />
-        </mxCell>
-        <mxCell id="53" parent="50" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ run(): void" vertex="1">
-          <mxGeometry height="40" width="240" y="74" as="geometry" />
-        </mxCell>
-        <mxCell id="60" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;" value="Tracker" vertex="1">
-          <mxGeometry height="175" width="240" x="267" y="310" as="geometry" />
-        </mxCell>
-        <mxCell id="61" parent="60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="(inherits InputFileSets, OutputFileSets)&#xa;+ techniques: Technique[]" vertex="1">
-          <mxGeometry height="55" width="240" y="26" as="geometry" />
-        </mxCell>
-        <mxCell id="62" parent="60" style="line;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="10" width="240" y="81" as="geometry" />
-        </mxCell>
-        <mxCell id="63" parent="60" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ Request(): void&#xa;+ run(): void" vertex="1">
-          <mxGeometry height="84" width="240" y="87" as="geometry" />
-        </mxCell>
-        <mxCell id="70" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;" value="Segmentation" vertex="1">
-          <mxGeometry height="175" width="240" x="600" y="310" as="geometry" />
-        </mxCell>
-        <mxCell id="71" parent="70" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="(inherits InputFileSets, OutputFileSets)&#xa;+ techniques: Technique[]" vertex="1">
-          <mxGeometry height="55" width="240" y="26" as="geometry" />
-        </mxCell>
-        <mxCell id="72" parent="70" style="line;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="10" width="240" y="81" as="geometry" />
-        </mxCell>
-        <mxCell id="73" parent="70" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ Request(): void&#xa;+ run(): void" vertex="1">
-          <mxGeometry height="84" width="240" y="87" as="geometry" />
-        </mxCell>
-        <mxCell id="80" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;" value="FloaterPipeline" vertex="1">
-          <mxGeometry height="220" width="300" x="300" y="580" as="geometry" />
-        </mxCell>
-        <mxCell id="81" parent="80" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ preprocessTechniques: Technique[]&#xa;+ postprocessTechniques: Technique[]&#xa;- sloStream: SLOStream&#xa;- segmentation: Segmentation&#xa;- tracker: Tracker" vertex="1">
-          <mxGeometry height="110" width="300" y="26" as="geometry" />
-        </mxCell>
-        <mxCell id="82" parent="80" style="line;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="10" width="300" y="136" as="geometry" />
-        </mxCell>
-        <mxCell id="83" parent="80" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ run(): void" vertex="1">
-          <mxGeometry height="74" width="300" y="142" as="geometry" />
-        </mxCell>
-        <mxCell id="90" parent="1" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;" value="ConfigReader" vertex="1">
-          <mxGeometry height="110" width="220" x="40" y="580" as="geometry" />
-        </mxCell>
-        <mxCell id="91" parent="90" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ configPath: string" vertex="1">
-          <mxGeometry height="30" width="220" y="26" as="geometry" />
-        </mxCell>
-        <mxCell id="92" parent="90" style="line;strokeColor=#000000;" value="" vertex="1">
-          <mxGeometry height="10" width="220" y="56" as="geometry" />
-        </mxCell>
-        <mxCell id="93" parent="90" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" value="+ build(): FloaterPipeline" vertex="1">
-          <mxGeometry height="44" width="220" y="62" as="geometry" />
-        </mxCell>
-        <mxCell id="r1" edge="1" parent="1" source="20" style="edgeStyle=orthogonalEdgeStyle;endArrow=ERmanyToOne;endFill=0;startArrow=ERmandOne;startFill=0;" target="10" value="contains">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="r2" edge="1" parent="1" source="30" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;" target="20" value=".InputImages">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="r3" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;exitX=0.5;exitY=0;exitObject=50;entryX=0.5;entryY=1;" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1124" y="280" />
-              <mxPoint x="1084" y="280" />
-            </Array>
-            <mxPoint x="1124" y="310" as="sourcePoint" />
-            <mxPoint x="1084" y="250" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="411Os8au6jq6tSjufvy8-99" connectable="0" parent="r3" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="ISA" vertex="1">
-          <mxGeometry relative="1" x="-0.1029" y="-1" as="geometry">
-            <mxPoint x="1" as="offset" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="r4" edge="1" parent="1" source="60" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;dashed=1;" target="40" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="420" y="270" />
-              <mxPoint x="1060" y="270" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="r5" edge="1" parent="1" source="70" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;dashed=1;" target="40" value="techniques[] and ISA">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="720" y="270" />
-              <mxPoint x="1060" y="270" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="r7" edge="1" parent="1" source="80" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;" target="70" value="async">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="r8" edge="1" parent="1" source="80" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;" target="60" value="sync">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="r9" edge="1" parent="1" source="80" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;dashed=1;" target="40" value="pre/postprocess[]">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="450" y="870" />
-              <mxPoint x="1270" y="870" />
-              <mxPoint x="1270" y="130" />
-              <mxPoint x="1060" y="130" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="r10" edge="1" parent="1" source="90" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;dashed=1;" target="80" value="builds">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="n1e" edge="1" parent="1" source="n1" style="edgeStyle=none;endArrow=none;dashed=1;strokeColor=#d6b656;" target="20">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="n2e" edge="1" parent="1" source="n2" style="edgeStyle=none;endArrow=none;dashed=1;strokeColor=#d6b656;" target="30">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="n3" parent="1" style="shape=note;whiteSpace=wrap;fontSize=10;align=left;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="run() sequence:&#xa;1. SLOStream.Request()&#xa;2. preprocessTechniques[]&#xa;3. if requesting → Segmentation async&#xa;4. Tracker free (from prior Request) → run() sync&#xa;5. postprocessTechniques[]&#xa;6. SLOStream.Request()  ← prime next frame" vertex="1">
-          <mxGeometry height="130" width="280" x="640" y="580" as="geometry" />
-        </mxCell>
-        <mxCell id="n3e" edge="1" parent="1" source="n3" style="edgeStyle=none;endArrow=none;dashed=1;strokeColor=#6c8ebf;" target="80">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="n4" parent="1" style="shape=note;whiteSpace=wrap;fontSize=10;align=left;fillColor=#f8cecc;strokeColor=#b85450;" value="Reads config file, instantiates&#xa;and wires ALL classes." vertex="1">
-          <mxGeometry height="65" width="220" x="40" y="720" as="geometry" />
-        </mxCell>
-        <mxCell id="n4e" edge="1" parent="1" source="n4" style="edgeStyle=none;endArrow=none;dashed=1;strokeColor=#b85450;" target="90">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="n1" parent="1" style="shape=note;whiteSpace=wrap;fontSize=10;align=left;fillColor=#fff9c4;strokeColor=#d6b656;" value="add(): if len &gt; depth, delete oldest.&#xa;depth=∞ → never auto-delete.&#xa;&#xa;delete(): Called at end of program execution&#xa;Does nothing if isTemp is false" vertex="1">
-          <mxGeometry height="65" width="220" x="30" y="171" as="geometry" />
-        </mxCell>
-        <mxCell id="n2" parent="1" style="shape=note;whiteSpace=wrap;fontSize=10;align=left;fillColor=#fff9c4;strokeColor=#d6b656;" value="Request():&#xa;• SendImagesUponRequest=true → return File&#xa;• else → set requesting=true, return Promise,&#xa;  resolve via timer (simulates device)" vertex="1">
-          <mxGeometry height="80" width="280" x="870" y="460" as="geometry" />
-        </mxCell>
-        <mxCell id="411Os8au6jq6tSjufvy8-95" edge="1" parent="1" source="80" style="endArrow=classic;html=1;rounded=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;dashed=1;curved=0;endFill=1;" target="30" value="">
-          <mxGeometry height="50" relative="1" width="50" as="geometry">
-            <Array as="points">
-              <mxPoint x="375" y="510" />
-              <mxPoint x="110" y="510" />
-              <mxPoint x="110" y="250" />
-              <mxPoint x="668" y="250" />
-            </Array>
-            <mxPoint x="200" y="560" as="sourcePoint" />
-            <mxPoint x="270" y="250" as="targetPoint" />
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="411Os8au6jq6tSjufvy8-96" connectable="0" parent="411Os8au6jq6tSjufvy8-95" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="Requests From" vertex="1">
-          <mxGeometry relative="1" x="-0.196" y="-3" as="geometry">
-            <mxPoint as="offset" />
-          </mxGeometry>
-        </mxCell>
-      </root>
-    </mxGraphModel>
-  </diagram>
+<mxfile host="65bd71144e">
+    <diagram id="E1aVKLevpXsAfBQpc_u9" name="Page-1">
+        <mxGraphModel dx="1083" dy="560" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="10" value="File" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#0d47a1;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="40" width="200" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="11" value="+ Path: str&#10;+ IsDefunct: bool (default false)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="10" vertex="1">
+                    <mxGeometry y="26" width="200" height="84" as="geometry"/>
+                </mxCell>
+                <mxCell id="20" value="FileSet" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#0d47a1;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="30" width="240" height="165" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="+ Files: File[]&#10;+ depth: number  (default: ∞)&#10;+ isTemp: boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="20" vertex="1">
+                    <mxGeometry y="30" width="240" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" value="" style="line;strokeColor=#000000;" parent="20" vertex="1">
+                    <mxGeometry y="90" width="240" height="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="23" value="+ add(file: File): void&#10;+ delete(): void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="20" vertex="1">
+                    <mxGeometry y="96" width="240" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="30" value="SLOStream" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;fillColor=#e0f7fa;strokeColor=#0097a7;fontColor=#006064;" parent="1" vertex="1">
+                    <mxGeometry x="600" y="40" width="270" height="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="31" value="+ InputImages: FileSet&#10;+ SendImagesUponRequest: bool&#10;- requesting: boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="30" vertex="1">
+                    <mxGeometry y="26" width="270" height="64" as="geometry"/>
+                </mxCell>
+                <mxCell id="32" value="" style="line;strokeColor=#000000;" parent="30" vertex="1">
+                    <mxGeometry y="90" width="270" height="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="33" value="+ Request(): File | Promise&lt;File&gt;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="30" vertex="1">
+                    <mxGeometry y="96" width="270" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="40" value="&lt;&lt;abstract&gt;&gt;&#10;Technique" style="swimlane;fontStyle=3;align=center;startSize=40;fontSize=13;fillColor=#ede7f6;strokeColor=#7e57c2;fontColor=#4a148c;" parent="1" vertex="1">
+                    <mxGeometry x="940" y="40" width="220" height="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="41" value="+ InputFileSets: FileSet[]&#10;+ OutputFileSets: FileSet[]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="40" vertex="1">
+                    <mxGeometry y="40" width="240" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="42" value="" style="line;strokeColor=#000000;" parent="40" vertex="1">
+                    <mxGeometry y="95" width="220" height="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="43" value="+ run(): void  {abstract}" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;fontStyle=2;" parent="40" vertex="1">
+                    <mxGeometry y="101" width="220" height="70" as="geometry"/>
+                </mxCell>
+                <mxCell id="50" value="PCA / DINOv3 / ..." style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;fillColor=#f3e5f5;strokeColor=#ab47bc;fontColor=#6a1b9a;" parent="1" vertex="1">
+                    <mxGeometry x="970" y="310" width="240" height="120" as="geometry"/>
+                </mxCell>
+                <mxCell id="51" value="(inherits InputFileSets, OutputFileSets)" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="50" vertex="1">
+                    <mxGeometry y="26" width="240" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="52" value="" style="line;strokeColor=#000000;" parent="50" vertex="1">
+                    <mxGeometry y="68" width="240" height="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="53" value="+ run(): void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="50" vertex="1">
+                    <mxGeometry y="74" width="240" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="60" value="Tracker" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;fillColor=#e8f5e9;strokeColor=#43a047;fontColor=#1b5e20;" parent="1" vertex="1">
+                    <mxGeometry x="267" y="310" width="240" height="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="61" value="(inherits InputFileSets, OutputFileSets)&#10;+ techniques: Technique[]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="60" vertex="1">
+                    <mxGeometry y="26" width="240" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="62" value="" style="line;strokeColor=#000000;" parent="60" vertex="1">
+                    <mxGeometry y="81" width="240" height="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="63" value="+ Request(): void&#10;+ run(): void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="60" vertex="1">
+                    <mxGeometry y="87" width="240" height="84" as="geometry"/>
+                </mxCell>
+                <mxCell id="70" value="Segmentation" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;fillColor=#e8f5e9;strokeColor=#43a047;fontColor=#1b5e20;" parent="1" vertex="1">
+                    <mxGeometry x="600" y="310" width="240" height="175" as="geometry"/>
+                </mxCell>
+                <mxCell id="71" value="(inherits InputFileSets, OutputFileSets)&#10;+ techniques: Technique[]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="70" vertex="1">
+                    <mxGeometry y="26" width="240" height="55" as="geometry"/>
+                </mxCell>
+                <mxCell id="72" value="" style="line;strokeColor=#000000;" parent="70" vertex="1">
+                    <mxGeometry y="81" width="240" height="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="73" value="+ Request(): void&#10;+ run(): void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="70" vertex="1">
+                    <mxGeometry y="87" width="240" height="84" as="geometry"/>
+                </mxCell>
+                <mxCell id="80" value="FloaterPipeline" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;fillColor=#fff3e0;strokeColor=#ef6c00;fontColor=#e65100;" parent="1" vertex="1">
+                    <mxGeometry x="300" y="580" width="300" height="220" as="geometry"/>
+                </mxCell>
+                <mxCell id="81" value="+ preprocessTechniques: Technique[]&#10;+ postprocessTechniques: Technique[]&#10;- sloStream: SLOStream&#10;- segmentation: Segmentation&#10;- tracker: Tracker" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="80" vertex="1">
+                    <mxGeometry y="26" width="300" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="82" value="" style="line;strokeColor=#000000;" parent="80" vertex="1">
+                    <mxGeometry y="136" width="300" height="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="83" value="+ run(): void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="80" vertex="1">
+                    <mxGeometry y="142" width="300" height="74" as="geometry"/>
+                </mxCell>
+                <mxCell id="90" value="ConfigReader" style="swimlane;fontStyle=1;align=center;startSize=26;fontSize=13;fillColor=#fce4ec;strokeColor=#c2185b;fontColor=#880e4f;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="580" width="220" height="110" as="geometry"/>
+                </mxCell>
+                <mxCell id="91" value="+ configPath: string" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="90" vertex="1">
+                    <mxGeometry y="26" width="220" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="92" value="" style="line;strokeColor=#000000;" parent="90" vertex="1">
+                    <mxGeometry y="56" width="220" height="10" as="geometry"/>
+                </mxCell>
+                <mxCell id="93" value="+ build(): FloaterPipeline" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;fontSize=11;fontFace=Courier New;" parent="90" vertex="1">
+                    <mxGeometry y="62" width="220" height="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="r1" value="contains" style="edgeStyle=orthogonalEdgeStyle;endArrow=ERmanyToOne;endFill=0;startArrow=ERmandOne;startFill=0;" parent="1" source="20" target="10" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r2" value=".InputImages" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;" parent="1" source="30" target="20" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r3" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;exitX=0.5;exitY=0;exitObject=50;entryX=0.5;entryY=1;" parent="1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="1124" y="280"/>
+                            <mxPoint x="1084" y="280"/>
+                        </Array>
+                        <mxPoint x="1124" y="310" as="sourcePoint"/>
+                        <mxPoint x="1084" y="250" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="411Os8au6jq6tSjufvy8-99" value="ISA" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="r3" connectable="0" vertex="1">
+                    <mxGeometry x="-0.1029" y="-1" relative="1" as="geometry">
+                        <mxPoint x="1" as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r4" value="" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;dashed=1;" parent="1" source="60" target="40" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="420" y="270"/>
+                            <mxPoint x="1060" y="270"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r5" value="techniques[] and ISA" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;dashed=1;" parent="1" source="70" target="40" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="720" y="270"/>
+                            <mxPoint x="1060" y="270"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r7" value="async" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;" parent="1" source="80" target="70" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r8" value="sync" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;" parent="1" source="80" target="60" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="r9" value="pre/postprocess[]" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;dashed=1;" parent="1" source="80" target="40" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="450" y="870"/>
+                            <mxPoint x="1270" y="870"/>
+                            <mxPoint x="1270" y="130"/>
+                            <mxPoint x="1060" y="130"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="r10" value="builds" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;endFill=0;dashed=1;" parent="1" source="90" target="80" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="n1e" style="edgeStyle=none;endArrow=none;dashed=1;strokeColor=#1976d2;" parent="1" source="n1" target="20" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="n2e" style="edgeStyle=none;endArrow=none;dashed=1;strokeColor=#0097a7;" parent="1" source="n2" target="30" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="n3" value="run() sequence:&#10;1. SLOStream.Request()&#10;2. preprocessTechniques[]&#10;3. if requesting → Segmentation async&#10;4. Tracker free (from prior Request) → run() sync&#10;5. postprocessTechniques[]&#10;6. SLOStream.Request()  ← prime next frame" style="shape=note;whiteSpace=wrap;fontSize=10;align=left;fillColor=#fff3e0;strokeColor=#ef6c00;fontColor=#0d0c0c;" parent="1" vertex="1">
+                    <mxGeometry x="640" y="580" width="280" height="130" as="geometry"/>
+                </mxCell>
+                <mxCell id="n3e" style="edgeStyle=none;endArrow=none;dashed=1;strokeColor=#ef6c00;" parent="1" source="n3" target="80" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="n4" value="Reads config file, instantiates&#10;and wires ALL classes." style="shape=note;whiteSpace=wrap;fontSize=10;align=left;fillColor=#f5f5f5;fontColor=#000000;strokeColor=#666666;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="720" width="220" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="n4e" style="edgeStyle=none;endArrow=none;dashed=1;strokeColor=#c2185b;" parent="1" source="n4" target="90" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="legend" value="Color legend:&#10;Blue = Data (File, FileSet) | Cyan = Stream (SLOStream)&#10;Purple = Abstract/Implementations | Green = Processing&#10;Orange = Orchestrator | Pink = Config/Factory" style="shape=note;whiteSpace=wrap;fontSize=10;align=left;fillColor=#f5f5f5;strokeColor=#9e9e9e;fontColor=#100f0f;" parent="1" vertex="1">
+                    <mxGeometry x="1260" y="580" width="320" height="75" as="geometry"/>
+                </mxCell>
+                <mxCell id="n1" value="add(): if len &amp;gt; depth, delete oldest.&#10;depth=∞ → never auto-delete.&#10;&#10;delete(): Called at end of program execution&#10;Does nothing if isTemp is false" style="shape=note;whiteSpace=wrap;fontSize=10;align=left;fillColor=#e3f2fd;strokeColor=#1976d2;fontColor=#000033;" parent="1" vertex="1">
+                    <mxGeometry x="30" y="171" width="220" height="65" as="geometry"/>
+                </mxCell>
+                <mxCell id="n2" value="Request():&#10;• SendImagesUponRequest=true → return File&#10;• else → set requesting=true, return Promise,&#10;  resolve via timer (simulates device)" style="shape=note;whiteSpace=wrap;fontSize=10;align=left;fillColor=#e0f7fa;strokeColor=#0097a7;fontColor=#030303;" parent="1" vertex="1">
+                    <mxGeometry x="870" y="460" width="280" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="411Os8au6jq6tSjufvy8-95" value="" style="endArrow=classic;html=1;rounded=1;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;dashed=1;curved=0;endFill=1;" parent="1" source="80" target="30" edge="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="375" y="510"/>
+                            <mxPoint x="110" y="510"/>
+                            <mxPoint x="110" y="250"/>
+                            <mxPoint x="668" y="250"/>
+                        </Array>
+                        <mxPoint x="200" y="560" as="sourcePoint"/>
+                        <mxPoint x="270" y="250" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="411Os8au6jq6tSjufvy8-96" value="Requests From" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" parent="411Os8au6jq6tSjufvy8-95" connectable="0" vertex="1">
+                    <mxGeometry x="-0.196" y="-3" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
 </mxfile>
