@@ -7,6 +7,7 @@ from core.technique import Technique
 
 from techniques.normalize import Normalize
 from techniques.simpleflow import SimpleFlow
+from techniques.dinov3_pca import DinoV3PCA
 
 
 @dataclass
@@ -23,4 +24,5 @@ class RegistryEntry:
 REGISTRY: dict[str, RegistryEntry] = {
     "normalize": RegistryEntry(cls=Normalize),
     "simple_flow": RegistryEntry(cls=SimpleFlow),
+    "dinov3_pca": RegistryEntry(cls=DinoV3PCA),
 }

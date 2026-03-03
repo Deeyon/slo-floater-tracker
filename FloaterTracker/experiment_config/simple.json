@@ -18,8 +18,20 @@
     ],
     "postprocess": [],
     "segmentation": {
-        "min_frames": 999999,
-        "techniques": []
+        "min_frames": 1,
+        "techniques": [
+            {
+                "name": "dinov3_pca",
+                "inputs": {
+                    "frames": {"id": "norm_out", "frames_back": 1}
+                },
+                "outputs": {
+                    "features": {"id": "dinov3_features", "path": "results/dinov3_features", "format": "png"}
+                },
+                "model": "dinov3_vits16",
+                "n_components": 64
+            }
+        ]
     },
     "tracker": {
         "techniques": [
