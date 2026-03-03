@@ -7,6 +7,7 @@ from core.technique import Technique
 
 from techniques.normalize import Normalize
 from techniques.simpleflow import SimpleFlow
+from techniques.temporal_bg_sub import TemporalBgSub
 
 
 @dataclass
@@ -23,4 +24,5 @@ class RegistryEntry:
 REGISTRY: dict[str, RegistryEntry] = {
     "normalize": RegistryEntry(cls=Normalize),
     "simple_flow": RegistryEntry(cls=SimpleFlow),
+    "temporal_bg_sub": RegistryEntry(cls=TemporalBgSub),
 }
