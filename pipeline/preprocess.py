@@ -5,10 +5,10 @@ import numpy as np
 # Config
 
 FRAME_SIZE = 512
-PAD = FRAME_SIZE//4
+PAD = FRAME_SIZE//2
 
 # for huge motion, we just reset the reference frame instead of trying to align
-MAX_TRANSLATION = 120 + 40
+MAX_TRANSLATION = FRAME_SIZE//3
 TRANSLATION_ONLY_THRESHOLD = 15
 
 MIN_ALIGN_CONFIDENCE = 0.05 - 0.025
