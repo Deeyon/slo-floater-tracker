@@ -1,34 +1,103 @@
+import argparse
 import os
 
 from pipeline.extract import extract_slo
 from pipeline.preprocess import preprocess_frames
 from pipeline.preprocess2 import preprocess_frames as preprocess_frames2
 from pipeline.tracking import apply_tracking
-
 from pipeline.temporal_bg_sub import temporal_bg_subtraction
 
-# extract_slo(
-#     "data/raw/SLOstreamfile.h5", #TODO : pass the file name and other info through command line arguments
-#     "data/extracted/frames",
-#     "data/extracted/metadata.csv"
-# )
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Run the SLO floater detection pipeline."
+    )
 
-preprocess_frames2(
-    "data/extracted/frames",
-    "data/preprocessed/frames"
-)
+    # Input files
+    parser.add_argument(
+        "--slo_h5",
+        type=str,
+        default="data/raw/SLOstreamfile.h5",
+        help="Path to the SLO stream .h5 file (default: data/raw/SLOstreamfile.h5)",
+    )
+    parser.add_argument(
+        "--tracking_h5",
+        type=str,
+        default=None,
+        help="Path to the Tracking .h5 file. If provided, tracking overlay is applied.",
+    )
 
-# temporal_bg_subtraction(
-#     "data/preprocessed/frames",
-#     "data/temporal_bg_sub_output"
-# )
+    # Output directories
+    parser.add_argument(
+        "--extracted_frames_dir",
+        type=str,
+        default="data/extracted/frames",
+        help="Directory for extracted SLO frames (default: data/extracted/frames)",
+    )
+    parser.add_argument(
+        "--metadata_csv",
+        type=str,
+        default="data/extracted/metadata.csv",
+        help="Path for extracted metadata CSV (default: data/extracted/metadata.csv)",
+    )
+    parser.add_argument(
+        "--preprocessed_frames_dir",
+        type=str,
+        default="data/preprocessed/frames",
+        help="Directory for preprocessed frames (default: data/preprocessed/frames)",
+    )
+    parser.add_argument(
+        "--bg_sub_output_dir",
+        type=str,
+        default="data/temporal_bg_sub_output",
+        help="Directory for background subtraction masks (default: data/temporal_bg_sub_output)",
+    )
+    parser.add_argument(
+        "--tracked_frames_dir",
+        type=str,
+        default="data/tracked/frames",
+        help="Directory for tracked overlay frames (default: data/tracked/frames)",
+    )
 
-#TODO : get the file name and other info from command line arguments
-# apply_tracking(
-#     "data/raw/Tracking_*.h5",
-#     "data/extracted/metadata.csv",
-#     "data/preprocessed/frames",
-#     "data/tracked/frames"
-# )
+    return parser.parse_args()
 
-# 53.7 seconds standard
+
+def main():
+    args = parse_args()
+
+    # Step 1: Extract SLO frames and metadata from .h5
+    print(f"[1/3] Extracting frames from {args.slo_h5} ...")
+    extract_slo(
+        args.slo_h5,
+        args.extracted_frames_dir,
+        args.metadata_csv,
+    )
+
+    # Step 2: Preprocess (normalize, stabilize, denoise)
+    print(f"[2/3] Preprocessing frames ...")
+    preprocess_frames2( # Using version 2 : TODO: set version 2 as default and remove previous version
+        args.extracted_frames_dir,
+        args.preprocessed_frames_dir,
+    )
+
+    # Step 3: Temporal background subtraction
+    print(f"[3/3] Running temporal background subtraction ...")
+    temporal_bg_subtraction(
+        args.preprocessed_frames_dir,
+        args.bg_sub_output_dir,
+    )
+
+    # Optional: Apply tracking overlay if tracking .h5 is provided
+    if args.tracking_h5 is not None:
+        print(f"[+] Applying tracking overlay from {args.tracking_h5} ...")
+        apply_tracking(
+            args.tracking_h5,
+            args.metadata_csv,
+            args.preprocessed_frames_dir,
+            args.tracked_frames_dir,
+        )
+
+    print("Pipeline complete.")
+
+
+if __name__ == "__main__":
+    main()
