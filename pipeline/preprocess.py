@@ -18,7 +18,7 @@ ECC_CONFIDENCE_THRESHOLD = 0.2 # require strong correlation
 MAX_SCALE = 1.07
 MAX_SHEAR = 0.08
 
-BLACK_THRESH = 10
+BLACK_THRESH = 20
 BLACK_RATIO = 0.3
 
 DOWNSCALE_FACTOR = 0.5 # Improve speed
@@ -187,6 +187,9 @@ def to_uint8(img):
         img = (img / 256).astype(np.uint8)
     return img
 
+CHECK_SIZE = 32
+def downscaled_copy(img, size=CHECK_SIZE):
+    return cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA)
 def is_mostly_black(img):
     return np.mean(img <= BLACK_THRESH) >= BLACK_RATIO
 
@@ -209,11 +212,14 @@ def preprocess_frames(in_dir, out_dir):
             continue
         
         img = to_uint8(img)
-        img = percentile_normalize(img)
-        if is_mostly_black(img):
+
+        img_small = downscaled_copy(img)
+        img_small = percentile_normalize(img_small)
+        if is_mostly_black(img_small):
             # print("Skipping black frame:", fname)
             continue
 
+        img = percentile_normalize(img)
         img = blur_and_sharpen(img)
         # img = quantize_image(img)
         if ref_frame is None:
