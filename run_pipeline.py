@@ -3,7 +3,6 @@ import os
 
 from pipeline.extract import extract_slo
 from pipeline.preprocess import preprocess_frames
-from pipeline.preprocess2 import preprocess_frames as preprocess_frames2
 from pipeline.tracking import apply_tracking
 from pipeline.temporal_bg_sub import temporal_bg_subtraction
 
@@ -74,7 +73,7 @@ def main():
 
     # Step 2: Preprocess (normalize, stabilize, denoise)
     print(f"[2/3] Preprocessing frames ...")
-    preprocess_frames2( # Using version 2 : TODO: set version 2 as default and remove previous version
+    preprocess_frames(
         args.extracted_frames_dir,
         args.preprocessed_frames_dir,
     )
