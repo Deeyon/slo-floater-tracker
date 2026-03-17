@@ -198,7 +198,12 @@ def is_mostly_black(img):
 def preprocess_frames(in_dir, out_dir):
     startTime = time.time()
     os.makedirs(out_dir, exist_ok=True)
-
+    # Remove stale outputs from previous runs so frame sizes stay consistent.
+    for old_name in os.listdir(out_dir):
+        if old_name.lower().endswith(".png"):
+            old_path = os.path.join(out_dir, old_name)
+            if os.path.isfile(old_path):
+                os.remove(old_path)
     fnames = sorted(os.listdir(in_dir))
 
     ref_frame = None
