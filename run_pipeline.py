@@ -79,11 +79,11 @@ def main():
     )
 
     # Step 3: Temporal background subtraction
-    print(f"[3/3] Running temporal background subtraction ...")
-    temporal_bg_subtraction(
-        args.preprocessed_frames_dir,
-        args.bg_sub_output_dir,
-    )
+    # print(f"[3/3] Running temporal background subtraction ...")
+    # temporal_bg_subtraction(
+    #     args.preprocessed_frames_dir,
+    #     args.bg_sub_output_dir,
+    # )
 
     # Optional: Apply tracking overlay if tracking .h5 is provided
     if args.tracking_h5 is not None:

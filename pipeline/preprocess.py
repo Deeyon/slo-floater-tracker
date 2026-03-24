@@ -146,6 +146,9 @@ def adaptive_align(ref_frame, ref_float, img):
     img_p = pad_image(img)
     H_p, W_p = img_p.shape
 
+
+    # TODO: write x,y shift to json file
+
     if response < MIN_ALIGN_CONFIDENCE:
         return img_p, img, img_float, True
 
@@ -226,7 +229,7 @@ def preprocess_frames(in_dir, out_dir):
 
         img = percentile_normalize(img)
         img = blur_and_sharpen(img)
-        # img = quantize_image(img)
+        img = quantize_image(img)
         if ref_frame is None:
             padded = pad_image(img)
             ref_frame = img.copy()
