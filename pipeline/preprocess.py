@@ -1,3 +1,4 @@
+import time
 import os
 import cv2
 import numpy as np
@@ -5,21 +6,22 @@ import numpy as np
 # Config
 
 FRAME_SIZE = 512
-PAD = FRAME_SIZE//4
+PAD = FRAME_SIZE // 2
 
-# for huge motion, we just reset the reference frame instead of trying to align
-MAX_TRANSLATION = 120 + 40
+MAX_TRANSLATION = FRAME_SIZE // 2
 TRANSLATION_ONLY_THRESHOLD = 15
 
-MIN_ALIGN_CONFIDENCE = 0.05 - 0.025
-AFFINE_REFINEMENT_MAX_SHIFT = 40
+MIN_ALIGN_CONFIDENCE = 0.025
+AFFINE_REFINEMENT_MAX_SHIFT = 25 # reduced so ECC runs less often
+ECC_CONFIDENCE_THRESHOLD = 0.2 # require strong correlation
 
 MAX_SCALE = 1.07
 MAX_SHEAR = 0.08
 
-BLACK_THRESH = 10
+BLACK_THRESH = 20
 BLACK_RATIO = 0.3
 
+DOWNSCALE_FACTOR = 0.5 # Improve speed
 
 # Normalization
 
@@ -30,10 +32,33 @@ def percentile_normalize(img, low=5, high=99):
     img = (img - p_low) * 255.0 / (p_high - p_low)
     return np.clip(img, 0, 255).astype(np.uint8)
 
+# Remove cellular details
+def blur_and_sharpen(img, unsharp_ksize=7, unsharp_strength=1.5):
+    # Two cheap passes approximate bilateral's texture suppression + edge preservation:
+    # Median filter for fine noise/texture while keeping hard edges, no bleeding
+    # Small guided filter that smooths remaining texture while respecting local spatial(?) structure
+    smoothed = cv2.medianBlur(img, 7)
+    smoothed = cv2.ximgproc.guidedFilter(
+        guide=img, src=smoothed, radius=8, eps=200
+    )
 
+    blurred_coarse = cv2.GaussianBlur(smoothed, (unsharp_ksize, unsharp_ksize), 0)
+    sharpened = cv2.addWeighted(smoothed, 1 + unsharp_strength,
+                                blurred_coarse, -unsharp_strength, 0)
+    return np.clip(sharpened, 0, 255).astype(np.uint8)
 
-# Padding utilities
+# Color Quantization
+QUANT_LEVELS = 8
+def build_quant_lut(levels):
+    step = 256 // levels
+    lut = np.arange(256, dtype=np.uint8)
+    lut = (lut // step) * step + step // 2
+    return lut
+QUANT_LUT = build_quant_lut(QUANT_LEVELS)
+def quantize_image(img):
+    return cv2.LUT(img, QUANT_LUT)
 
+# Padding
 def pad_image(img, pad=PAD):
     return cv2.copyMakeBorder(
         img,
@@ -42,45 +67,54 @@ def pad_image(img, pad=PAD):
         value=0
     )
 
-def crop_image(img, center, size=FRAME_SIZE): # not used rn
-    x, y = center
-    h, w = img.shape[:2]
-    half = size // 2
-
-    x1 = max(0, x - half)
-    y1 = max(0, y - half)
-    x2 = min(w, x + half)
-    y2 = min(h, y + half)
-
-    return img[y1:y2, x1:x2]
-
-
 
 # Stabilize frames
+def estimate_shift(ref_float, img_float):
+    # Downscale for faster phase correlation
+    if DOWNSCALE_FACTOR != 1.0:
+        ref_small = cv2.resize(
+            ref_float, None,
+            fx=DOWNSCALE_FACTOR,
+            fy=DOWNSCALE_FACTOR,
+            interpolation=cv2.INTER_AREA
+        )
+        img_small = cv2.resize(
+            img_float, None,
+            fx=DOWNSCALE_FACTOR,
+            fy=DOWNSCALE_FACTOR,
+            interpolation=cv2.INTER_AREA
+        )
+    else:
+        ref_small = ref_float
+        img_small = img_float
 
-def estimate_shift(ref, img):
-    shift, response = cv2.phaseCorrelate(
-        np.float32(ref),
-        np.float32(img)
-    )
+    shift, response = cv2.phaseCorrelate(ref_small, img_small)
     dx, dy = shift
+
+    # rescale shift
+    dx /= DOWNSCALE_FACTOR
+    dy /= DOWNSCALE_FACTOR
+
     mag = np.sqrt(dx * dx + dy * dy)
     return dx, dy, mag, response
 
-def ecc_refine_affine(ref, img):
+
+def ecc_refine_affine(ref_float, img_float):
     warp = np.eye(2, 3, dtype=np.float32)
+
     try:
         _, warp = cv2.findTransformECC(
-            ref.astype(np.float32) / 255.0,
-            img.astype(np.float32) / 255.0,
+            ref_float,
+            img_float,
             warp,
             cv2.MOTION_AFFINE,
-            (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 50, 1e-6),
-            gaussFiltSize=5
+            (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 1e-5),
+            gaussFiltSize=3
         )
         return warp
     except cv2.error:
         return None
+
 
 def affine_is_reasonable(warp):
     a, b, _ = warp[0]
@@ -99,18 +133,23 @@ def affine_is_reasonable(warp):
 
     return True
 
-def adaptive_align(ref, img):
-    ref_p = pad_image(ref)
+
+def adaptive_align(ref_frame, ref_float, img):
+    H, W = img.shape
+
+    img_float = img.astype(np.float32) / 255.0
+
+    # Estimate shift on original (fast, no padding)
+    dx, dy, mag, response = estimate_shift(ref_float, img_float)
+
+    # Always pad BEFORE warping so nothing gets cut
     img_p = pad_image(img)
-    H, W = img_p.shape
+    H_p, W_p = img_p.shape
 
-    dx, dy, mag, response = estimate_shift(ref_p, img_p)
-
-    # lowconfidence -> reset
     if response < MIN_ALIGN_CONFIDENCE:
-        return img_p, True
+        return img_p, img, img_float, True
 
-    # apply translation
+    # Apply translation inside padded canvas
     M_trans = np.float32([
         [1, 0, -dx],
         [0, 1, -dy]
@@ -119,67 +158,56 @@ def adaptive_align(ref, img):
     translated = cv2.warpAffine(
         img_p,
         M_trans,
-        (W, H),
+        (W_p, H_p),
         flags=cv2.INTER_LINEAR,
         borderMode=cv2.BORDER_CONSTANT,
         borderValue=0
     )
 
-    # Small motion -> affine refinement
-    if mag < AFFINE_REFINEMENT_MAX_SHIFT:
-        warp = ecc_refine_affine(ref, img)
+    # Only refine when motion small AND confidence strong
+    if mag < AFFINE_REFINEMENT_MAX_SHIFT and response > ECC_CONFIDENCE_THRESHOLD:
+        warp = ecc_refine_affine(ref_float, img_float)
         if warp is not None and affine_is_reasonable(warp):
             refined = cv2.warpAffine(
                 translated,
                 warp,
-                (W, H),
+                (W_p, H_p),
                 flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP,
                 borderMode=cv2.BORDER_CONSTANT,
                 borderValue=0
             )
-            return refined, False
+            return refined, img, img_float, False
 
-    return translated, False
-
-
-
-# Denoising
-
-def denoising(img):
-    img_g = cv2.GaussianBlur(img, (3, 3), 0)
-
-    img_b = cv2.bilateralFilter(
-        img_g,
-        d=5,
-        sigmaColor=20,
-        sigmaSpace=20
-    )
-
-    low = cv2.GaussianBlur(img_b, (0, 0), sigmaX=1.0)
-    high = img_b.astype(np.float32) - low.astype(np.float32)
-
-    img_out = img_b.astype(np.float32) - 0.85 * high
-    return np.clip(img_out, 0, 255).astype(np.uint8)
-
+    return translated, img, img_float, False
 
 
 # Reject mostly black frames
+def to_uint8(img):
+    if img.dtype != np.uint8:
+        img = (img / 256).astype(np.uint8)
+    return img
 
+CHECK_SIZE = 32
+def downscaled_copy(img, size=CHECK_SIZE):
+    return cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA)
 def is_mostly_black(img):
     return np.mean(img <= BLACK_THRESH) >= BLACK_RATIO
 
 
-
 # Main preprocessing
-
 def preprocess_frames(in_dir, out_dir):
+    startTime = time.time()
     os.makedirs(out_dir, exist_ok=True)
-
+    # Remove stale outputs from previous runs so frame sizes stay consistent.
+    for old_name in os.listdir(out_dir):
+        if old_name.lower().endswith(".png"):
+            old_path = os.path.join(out_dir, old_name)
+            if os.path.isfile(old_path):
+                os.remove(old_path)
     fnames = sorted(os.listdir(in_dir))
-    # maxcount = len(fnames)
-    # count = 0
 
     ref_frame = None
+    ref_float = None
 
     for fname in fnames:
         path = os.path.join(in_dir, fname)
@@ -187,25 +215,33 @@ def preprocess_frames(in_dir, out_dir):
 
         if img is None:
             continue
+        
+        img = to_uint8(img)
 
-        img = percentile_normalize(img)
-
-        if is_mostly_black(img):
+        img_small = downscaled_copy(img)
+        img_small = percentile_normalize(img_small)
+        if is_mostly_black(img_small):
+            # print("Skipping black frame:", fname)
             continue
 
+        img = percentile_normalize(img)
+        img = blur_and_sharpen(img)
+        # img = quantize_image(img)
         if ref_frame is None:
-            aligned = pad_image(img)
+            padded = pad_image(img)
             ref_frame = img.copy()
+            ref_float = ref_frame.astype(np.float32) / 255.0
+            aligned = padded
         else:
-            aligned, reset = adaptive_align(ref_frame, img)
+            aligned, new_ref, new_ref_float, reset = adaptive_align(
+                ref_frame, ref_float, img
+            )
             if reset:
-                ref_frame = img.copy()
-
-        aligned = denoising(aligned)
+                ref_frame = new_ref
+                ref_float = new_ref_float
 
         cv2.imwrite(os.path.join(out_dir, fname), aligned)
 
-        # count += 1
-        # if count >= maxcount:
-        #     print(f"Preprocessed {count} frames")
-        #     break
+    endTime = time.time()
+    timeTaken = endTime - startTime
+    print("Time taken:", timeTaken, "seconds")

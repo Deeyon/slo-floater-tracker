@@ -1,6 +1,7 @@
 h5py==3.15.1
 numpy==2.4.2
 opencv-python==4.13.0.92
+opencv-contrib-python==4.13.0.92
 pandas==2.3.3
 pillow==12.1.0
 python-dateutil==2.9.0.post0
