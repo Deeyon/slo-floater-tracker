@@ -4,11 +4,17 @@ import cv2
 import numpy as np
 import timm
 import torch
+import torchvision.transforms.functional as TF
 import os
 from sklearn.decomposition import PCA
 
 from core.technique import Technique
 
+PATCH_SIZE = 16
+
+# Normalization constants (standard for ImageNet)
+IMAGENET_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_STD = (0.229, 0.224, 0.225)
 
 class DinoV3PCA(Technique):
     """
@@ -45,19 +51,34 @@ class DinoV3PCA(Technique):
             out_fs.files[-1].is_defunct = True
             return
         
-        img = np.load(file.path)
-        tensor = torch.tensor(np.stack([img] * 3, axis=0)).unsqueeze(0).to(self.device)
+        inp = np.load(file.path).astype(np.uint8)
+        inp = np.repeat(inp[..., None], 3, axis=-1)  # (H, W, 3)
+        img_tensor = TF.to_tensor(inp)
+        t_norm = TF.normalize(img_tensor, IMAGENET_MEAN, IMAGENET_STD).unsqueeze(0).to(self.device)
+        _, _, H, W = t_norm.shape
+        target_size = (W, H)
+        Hp, Wp = H // PATCH_SIZE, W // PATCH_SIZE
+
         with torch.no_grad():
-            features = self._dinov3.forward_features(tensor).cpu().numpy()
-        # fit on the very first run
-        if not hasattr(self._pca, "components_"):
-            self._pca.fit(features.reshape(-1, features.shape[-1]))
-        features_pca = self._pca.transform(features.reshape(-1, features.shape[-1]))
-        
+            output = self._dinov3.forward_features(t_norm)
+
+        n_special_tokens = 5
+        patch_embeddings = output.squeeze(0)[n_special_tokens:]
+
+        X_centered = patch_embeddings - patch_embeddings.mean(0, keepdim=True)
+
+        if self._counter == 0:
+            self._pca.fit(X_centered.cpu().numpy())
+
+        pca_res = self._pca.transform(X_centered.cpu().numpy())[:, -3:].reshape(Hp, Wp, -1)
+        pca_res -= pca_res.min()
+        pca_res /= pca_res.max()
+
         # Save
         os.makedirs(out_fs.path, exist_ok=True)
         feat_path = os.path.join(out_fs.path, f"features_{self._counter:04d}.npy")
         self._counter += 1
         
-        np.save(feat_path, features_pca)
-        out_fs.add(features_pca, path=feat_path)
+        out = cv2.cvtColor(cv2.resize((pca_res * 255).astype(np.uint8), target_size, interpolation=cv2.INTER_CUBIC), cv2.COLOR_BGR2RGB)
+        np.save(feat_path, out)
+        out_fs.add(out, path=feat_path)

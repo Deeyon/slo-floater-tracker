@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 from core.file import FileSet
 from core.technique import Technique
+import cv2
 
 
 class SimpleFlow(Technique):
@@ -36,8 +37,18 @@ class SimpleFlow(Technique):
 
         prev = np.load(prev_file.path)
         curr = np.load(curr_file.path)
-        flow = curr - prev
-        out_fs.add(flow, path=path)
+        flow = cv2.calcOpticalFlowFarneback(prev, curr, None, pyr_scale=0.5, levels=3, winsize=15, iterations=3, poly_n=5, poly_sigma=1.2, flags=0)
+
+        mag, ang = cv2.cartToPolar(flow[..., 0], flow[..., 1])
+
+        hsv = np.zeros((flow.shape[0], flow.shape[1], 3), dtype=np.uint8)
+        hsv[..., 0] = ang * 180 / np.pi / 2 
+        hsv[..., 1] = 255
+        hsv[..., 2] = cv2.normalize(mag, None, 0, 255, cv2.NORM_MINMAX)
+
+        rgb = cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+
+        out_fs.add(rgb, path=path)
 
     def _next_path(self, out_fs: FileSet) -> str:
         import os

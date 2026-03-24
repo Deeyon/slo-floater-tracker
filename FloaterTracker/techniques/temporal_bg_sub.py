@@ -88,34 +88,11 @@ class TemporalBgSub(Technique):
 
         frame = data.astype(np.uint8) if data.dtype != np.uint8 else data
 
-        # First frame: initialize background, output empty mask
-        if self._bg is None:
-            self._init_background(frame)
-            mask = np.zeros_like(frame, dtype=np.uint8)
-            self._save_mask(out_fs, mask)
-            return
-
-        # Blur current frame
-        blurred = cv2.GaussianBlur(frame, (5, 5), self.blur_sigma)
-        frame_f = blurred.astype(np.float32)
-
-        # Dark-only difference: floaters appear darker than background
-        diff = self._bg - frame_f
-
-        # Threshold to get foreground mask
-        fg = (diff > self.thresh).astype(np.uint8) * 255
-
-        # Apply retina mask to ignore non-retina regions
-        fg = cv2.bitwise_and(fg, self._retina_mask)
-
-        # Clean noise with median blur
-        fg = cv2.medianBlur(fg, 5)
-
-        # Slowly update background model
-        self._bg = self.alpha * frame_f + (1 - self.alpha) * self._bg
+        blur = cv2.GaussianBlur(frame, (25,25), 0)
+        highpass = cv2.subtract(frame, blur)
 
         # Save output mask
-        self._save_mask(out_fs, fg)
+        self._save_mask(out_fs, highpass)
 
     def _save_mask(self, out_fs: FileSet, mask: np.ndarray) -> None:
         """Save the binary mask to the output FileSet."""

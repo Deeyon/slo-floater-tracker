@@ -14,11 +14,24 @@
             },
             "min": 0.0,
             "max": 255.0
+        },
+        {
+            "name": "temp_bg",
+            "inputs": {
+                "frames": {"id": "norm_out", "frames_back": 1}
+            },
+            "outputs": {
+                "mask": {"id": "temp_bg", "path": "results/temp_bg", "format": "png"}
+            }
         }
     ],
     "postprocess": [],
     "segmentation": {
         "min_frames": 1,
+        "techniques": [
+        ]
+    },
+    "tracker": {
         "techniques": [
             {
                 "name": "dinov3_pca",
@@ -28,21 +41,7 @@
                 "outputs": {
                     "features": {"id": "dinov3_features", "path": "results/dinov3_features", "format": "png"}
                 },
-                "model": "dinov3_vits16",
-                "n_components": 64
-            }
-        ]
-    },
-    "tracker": {
-        "techniques": [
-            {
-                "name": "simple_flow",
-                "inputs": {
-                    "frames": {"id": "norm_out", "frames_back": 2}
-                },
-                "outputs": {
-                    "flow": {"id": "flow_out", "path": "results/flow", "format": "png"}
-                }
+                "n_components": 3
             }
         ]
     }
