@@ -118,37 +118,43 @@ def compute_iou_dice(pred_mask, gt_mask):
     return iou, dice
 
 
-def main():
-    args = parse_args()
+def evaluate_masks(
+    tracking_h5,
+    metadata_csv,
+    pred_dir,
+    out_csv,
+    pred_threshold=127,
+    index_offset=0,
+    base_size=DEFAULT_BASE_SIZE,
+    pad_x=None,
+    pad_y=None,
+    scale=None,
+):
+    if not os.path.isdir(pred_dir):
+        raise FileNotFoundError(f"pred_dir not found: {pred_dir}")
 
-    if not os.path.isdir(args.pred_dir):
-        print(f"pred_dir not found: {args.pred_dir}")
-        sys.exit(1)
-
-    metadata = pd.read_csv(args.metadata_csv)
+    metadata = pd.read_csv(metadata_csv)
     if "frame_index" not in metadata.columns or "frame_id" not in metadata.columns:
-        print("metadata_csv must contain frame_index and frame_id columns")
-        sys.exit(1)
+        raise ValueError("metadata_csv must contain frame_index and frame_id columns")
 
     frame_index_to_id = dict(zip(metadata["frame_index"].astype(int), metadata["frame_id"].astype(int)))
 
-    tracking_map, svo, contours = load_tracking(args.tracking_h5)
+    tracking_map, svo, contours = load_tracking(tracking_h5)
 
     pred_files = sorted([
-        f for f in os.listdir(args.pred_dir)
+        f for f in os.listdir(pred_dir)
         if f.lower().endswith((".png", ".jpg", ".jpeg"))
     ])
 
     if not pred_files:
-        print("No predicted mask images found.")
-        sys.exit(1)
+        raise FileNotFoundError("No predicted mask images found.")
 
     rows = []
     seq_index = 0
     used_seq_fallback = False
 
     for fname in pred_files:
-        pred_path = os.path.join(args.pred_dir, fname)
+        pred_path = os.path.join(pred_dir, fname)
         pred_img = cv2.imread(pred_path, cv2.IMREAD_GRAYSCALE)
         if pred_img is None:
             rows.append({
@@ -167,7 +173,7 @@ def main():
         if parsed_index is None:
             parsed_index = seq_index
             used_seq_fallback = True
-        frame_index = parsed_index + args.index_offset
+        frame_index = parsed_index + index_offset
         seq_index += 1
 
         frame_id = frame_index_to_id.get(frame_index)
@@ -184,12 +190,12 @@ def main():
             })
             continue
 
-        pad_x, pad_y, scale = compute_pad_and_scale(
+        eff_pad_x, eff_pad_y, eff_scale = compute_pad_and_scale(
             pred_img.shape,
-            args.base_size,
-            args.pad_x,
-            args.pad_y,
-            args.scale,
+            base_size,
+            pad_x,
+            pad_y,
+            scale,
         )
 
         gt_mask, status = build_gt_mask(
@@ -198,10 +204,10 @@ def main():
             svo,
             contours,
             pred_img.shape,
-            args.base_size,
-            pad_x,
-            pad_y,
-            scale,
+            base_size,
+            eff_pad_x,
+            eff_pad_y,
+            eff_scale,
         )
 
         if gt_mask is None:
@@ -217,8 +223,7 @@ def main():
             })
             continue
 
-        _, pred_mask = cv2.threshold(pred_img, args.pred_threshold, 255, cv2.THRESH_BINARY)
-
+        _, pred_mask = cv2.threshold(pred_img, pred_threshold, 255, cv2.THRESH_BINARY)
         iou, dice = compute_iou_dice(pred_mask, gt_mask)
 
         rows.append({
@@ -233,19 +238,48 @@ def main():
         })
 
     df = pd.DataFrame(rows)
-    os.makedirs(os.path.dirname(args.out_csv) or ".", exist_ok=True)
-    df.to_csv(args.out_csv, index=False)
+    os.makedirs(os.path.dirname(out_csv) or ".", exist_ok=True)
+    df.to_csv(out_csv, index=False)
 
     ok = df[df["status"].isin(["ok", "no_floaters"])]
     mean_iou = ok["iou"].mean()
     mean_dice = ok["dice"].mean()
 
-    print(f"Wrote: {args.out_csv}")
-    print(f"Frames evaluated: {len(ok)}/{len(df)}")
-    print(f"Mean IoU: {mean_iou:.4f}")
-    print(f"Mean Dice: {mean_dice:.4f}")
+    return {
+        "out_csv": out_csv,
+        "frames_evaluated": int(len(ok)),
+        "frames_total": int(len(df)),
+        "mean_iou": float(mean_iou) if pd.notna(mean_iou) else np.nan,
+        "mean_dice": float(mean_dice) if pd.notna(mean_dice) else np.nan,
+        "used_seq_fallback": used_seq_fallback,
+    }
 
-    if used_seq_fallback:
+
+def main():
+    args = parse_args()
+    try:
+        metrics = evaluate_masks(
+            tracking_h5=args.tracking_h5,
+            metadata_csv=args.metadata_csv,
+            pred_dir=args.pred_dir,
+            out_csv=args.out_csv,
+            pred_threshold=args.pred_threshold,
+            index_offset=args.index_offset,
+            base_size=args.base_size,
+            pad_x=args.pad_x,
+            pad_y=args.pad_y,
+            scale=args.scale,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        print(exc)
+        sys.exit(1)
+
+    print(f"Wrote: {metrics['out_csv']}")
+    print(f"Frames evaluated: {metrics['frames_evaluated']}/{metrics['frames_total']}")
+    print(f"Mean IoU: {metrics['mean_iou']:.4f}")
+    print(f"Mean Dice: {metrics['mean_dice']:.4f}")
+
+    if metrics["used_seq_fallback"]:
         print("Note: some filenames had no digits; used sequential indexing.")
 
 
