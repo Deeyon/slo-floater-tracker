@@ -9,7 +9,6 @@ from techniques.normalize import Normalize
 from techniques.flow import Flow
 from techniques.dinov3_pca import DinoV3PCA
 from techniques.temporal_bg_sub import TemporalBgSub
-from techniques.alignment import Alignment
 
 
 @dataclass
@@ -28,5 +27,4 @@ REGISTRY: dict[str, RegistryEntry] = {
     "flow": RegistryEntry(cls=Flow),
     "dinov3_pca": RegistryEntry(cls=DinoV3PCA),
     "temp_bg": RegistryEntry(cls=TemporalBgSub),
-    "alignment": RegistryEntry(cls=Alignment),
 }
