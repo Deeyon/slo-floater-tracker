@@ -6,8 +6,10 @@ from typing import Type
 from core.technique import Technique
 
 from techniques.normalize import Normalize
-from techniques.simpleflow import SimpleFlow
+from techniques.flow import Flow
 from techniques.dinov3_pca import DinoV3PCA
+from techniques.temporal_bg_sub import TemporalBgSub
+from techniques.alignment import Alignment
 
 
 @dataclass
@@ -23,6 +25,8 @@ class RegistryEntry:
 
 REGISTRY: dict[str, RegistryEntry] = {
     "normalize": RegistryEntry(cls=Normalize),
-    "simple_flow": RegistryEntry(cls=SimpleFlow),
+    "flow": RegistryEntry(cls=Flow),
     "dinov3_pca": RegistryEntry(cls=DinoV3PCA),
+    "temp_bg": RegistryEntry(cls=TemporalBgSub),
+    "alignment": RegistryEntry(cls=Alignment),
 }

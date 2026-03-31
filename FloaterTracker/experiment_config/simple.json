@@ -16,12 +16,13 @@
             "max": 255.0
         },
         {
-            "name": "temp_bg",
+            "name": "flow",
             "inputs": {
                 "frames": {"id": "norm_out", "frames_back": 1}
             },
             "outputs": {
-                "mask": {"id": "temp_bg", "path": "results/temp_bg", "format": "png"}
+                "flow": {"id": "flow", "path": "results/flow", "format": "png"},
+                "output": {"id": "masks", "path": "results/output", "format": "png"}
             }
         }
     ],
@@ -33,16 +34,6 @@
     },
     "tracker": {
         "techniques": [
-            {
-                "name": "dinov3_pca",
-                "inputs": {
-                    "frames": {"id": "norm_out", "frames_back": 1}
-                },
-                "outputs": {
-                    "features": {"id": "dinov3_features", "path": "results/dinov3_features", "format": "png"}
-                },
-                "n_components": 3
-            }
         ]
     }
 }
