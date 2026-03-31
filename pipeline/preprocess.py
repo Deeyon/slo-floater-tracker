@@ -2,7 +2,7 @@ import time
 import os
 import cv2
 import numpy as np
-
+import json
 # Config
 
 FRAME_SIZE = 512
@@ -18,8 +18,8 @@ ECC_CONFIDENCE_THRESHOLD = 0.2 # require strong correlation
 MAX_SCALE = 1.07
 MAX_SHEAR = 0.08
 
-BLACK_THRESH = 20
-BLACK_RATIO = 0.3
+BLACK_THRESH = 30
+BLACK_RATIO = 0.35
 
 DOWNSCALE_FACTOR = 0.5 # Improve speed
 
@@ -29,6 +29,30 @@ def percentile_normalize(img, low=5, high=99):
     p_low, p_high = np.percentile(img, [low, high])
     if p_high <= p_low:
         return img.astype(np.uint8)
+    img = (img - p_low) * 255.0 / (p_high - p_low)
+    return np.clip(img, 0, 255).astype(np.uint8)
+
+def robust_percentile_normalize(img, low=5, high=99, min_mass=0.01):
+    hist = np.bincount(img.flatten(), minlength=256)
+    cdf = np.cumsum(hist) / hist.sum()
+
+    # mask out rare intensities / outliers n stuff
+    valid = cdf >= min_mass
+
+    if not np.any(valid):
+        return img
+
+    # recompute percentiles only over valid mass
+    values = np.arange(256)[valid]
+    weights = hist[valid]
+
+    expanded = np.repeat(values, weights)
+
+    p_low, p_high = np.percentile(expanded, [low, high])
+
+    if p_high <= p_low:
+        return img
+
     img = (img - p_low) * 255.0 / (p_high - p_low)
     return np.clip(img, 0, 255).astype(np.uint8)
 
@@ -150,8 +174,8 @@ def adaptive_align(ref_frame, ref_float, img):
     # TODO: write x,y shift to json file
 
     if response < MIN_ALIGN_CONFIDENCE:
-        return img_p, img, img_float, True
-
+        return img_p, img, img_float, True, (0.0, 0.0)
+    
     # Apply translation inside padded canvas
     M_trans = np.float32([
         [1, 0, -dx],
@@ -181,7 +205,7 @@ def adaptive_align(ref_frame, ref_float, img):
             )
             return refined, img, img_float, False
 
-    return translated, img, img_float, False
+    return translated, img, img_float, False, (dx, dy)
 
 
 # Reject mostly black frames
@@ -196,6 +220,17 @@ def downscaled_copy(img, size=CHECK_SIZE):
 def is_mostly_black(img):
     return np.mean(img <= BLACK_THRESH) >= BLACK_RATIO
 
+def has_edges(img, edge_thresh=2):
+    gx = cv2.Sobel(img, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(img, cv2.CV_32F, 0, 1, ksize=3)
+    mag = np.sqrt(gx**2 + gy**2)
+    return np.mean(mag) > edge_thresh
+def is_valid_frame(img):
+    return (
+        np.var(img) > 5 and
+        (img.max() - img.min()) > 15 and
+        has_edges(img)
+    )
 
 # Main preprocessing
 def preprocess_frames(in_dir, out_dir):
@@ -212,6 +247,7 @@ def preprocess_frames(in_dir, out_dir):
     ref_frame = None
     ref_float = None
 
+    shifts = {}
     for fname in fnames:
         path = os.path.join(in_dir, fname)
         img = cv2.imread(path, cv2.IMREAD_UNCHANGED)
@@ -222,9 +258,14 @@ def preprocess_frames(in_dir, out_dir):
         img = to_uint8(img)
 
         img_small = downscaled_copy(img)
+        # img_small = robust_percentile_normalize(img_small)
+        if not is_valid_frame(img_small):
+            # print("Skipping black frame:", fname)
+            continue
+
         img_small = percentile_normalize(img_small)
         if is_mostly_black(img_small):
-            # print("Skipping black frame:", fname)
+            # print("Skipping mostly black frame:", fname)
             continue
 
         img = percentile_normalize(img)
@@ -235,10 +276,14 @@ def preprocess_frames(in_dir, out_dir):
             ref_frame = img.copy()
             ref_float = ref_frame.astype(np.float32) / 255.0
             aligned = padded
+
+            shifts[fname] = (0.0, 0.0)  # reference frame has no shift
         else:
-            aligned, new_ref, new_ref_float, reset = adaptive_align(
+            aligned, new_ref, new_ref_float, reset, (dx, dy) = adaptive_align(
                 ref_frame, ref_float, img
             )
+            shifts[fname] = (float(dx), float(dy))
+            
             if reset:
                 ref_frame = new_ref
                 ref_float = new_ref_float
@@ -248,3 +293,11 @@ def preprocess_frames(in_dir, out_dir):
     endTime = time.time()
     timeTaken = endTime - startTime
     print("Time taken:", timeTaken, "seconds")
+
+    parent_dir = os.path.dirname(out_dir)
+    json_path = os.path.join(parent_dir, "stabilization_shifts.json")
+
+    with open(json_path, "w") as f:
+        json.dump(shifts, f, indent=2)
+
+    print("Saved shifts to:", json_path)
