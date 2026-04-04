@@ -1,4 +1,4 @@
-"""techniques/dinov3_large_mid_extract.py - Extract intermediate dense features using DINOv3 Large."""
+"""techniques/dinov3.py - Extract intermediate dense features using DINOv3."""
 from __future__ import annotations
 import torch
 import timm
@@ -9,7 +9,7 @@ from PIL import Image
 import os
 
 class DINOv3Extract(Technique):
-    """Extract intermediate dense features from images using DINOv3 Large.
+    """Extract intermediate dense features from images using DINOv3.
     
     Skips the final transformer blocks to reduce global feature suppression.
     Removes top principal components and low-variance components.
