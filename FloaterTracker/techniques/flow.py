@@ -6,6 +6,9 @@ from core.file import FileSet
 import cv2
 from typing import Tuple
 
+BLACK_THRESH = 20
+BLACK_RATIO = 0.3
+
 DOWNSCALE_FACTOR = 0.5 # Improve speed
 
 class Flow(Technique):
@@ -51,6 +54,9 @@ class Flow(Technique):
 
         mag = np.sqrt(dx * dx + dy * dy)
         return dx, dy, mag, response
+    
+    def is_mostly_black(self, img):
+        return np.mean(img <= BLACK_THRESH) >= BLACK_RATIO
 
     def run(self) -> None:
         fs = self.input_file_sets["frames"]
@@ -81,6 +87,12 @@ class Flow(Technique):
 
         prev = np.load(prev_file.path)
         curr = np.load(curr_file.path)
+
+        if self.is_mostly_black(prev) or self.is_mostly_black(curr):
+            flow_fs.add(np.zeros_like(curr, dtype=np.uint8), path=flow_path)
+            out_fs.add(np.zeros_like(curr, dtype=np.uint8), path=out_path)
+            return
+
         dx, dy, mag, _ = self.estimate_shift(prev, curr)
         h, w = curr.shape[:2]
         M = np.array([[1, 0, -dx],

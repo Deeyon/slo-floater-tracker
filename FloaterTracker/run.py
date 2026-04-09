@@ -50,6 +50,9 @@ def eval(eval_path, metadata_path):
         img_color = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
         mask = (mask > 0).astype(np.uint8) * 255
         contours_predicted, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cv2.drawContours(img_color, contours_predicted, -1, (0, 255, 0), 1)
+
+        video.write(img_color)
 
         h, w = img.shape[:2]
 
@@ -58,14 +61,20 @@ def eval(eval_path, metadata_path):
 
         if tracking[i]['sloFrameID'] == frame_id:
             i += 1
-            mask_uint8 = np.zeros((h, w), dtype=np.uint8)
 
             if svo_start > 0 and svo_end > 0:
+                mask_uint8 = np.zeros((h, w), dtype=np.uint8)
                 for svo_ind in range(svo_start, svo_end + 1):
                     contour_start = svo[svo_ind]['contourStart']
                     contour_end = svo[svo_ind]['contourEnd']
                     pts = contours[contour_start:contour_end + 1]
                     cv2.fillPoly(mask_uint8, [pts.astype(np.int32)], 255)
+            else:
+                frame_id += 1
+                continue
+        else:
+            frame_id += 1
+            continue
 
         pred = (mask > 0).astype(np.uint8)
         gt = (mask_uint8 > 0).astype(np.uint8)
@@ -78,11 +87,6 @@ def eval(eval_path, metadata_path):
 
         dice_scores.append(dice)
         iou_scores.append(iou)
-
-        cv2.drawContours(img_color, contours_predicted, -1, (0, 255, 0), 1)
-
-        video.write(img_color)
-        frame_id += 1
 
     video.release()
 
@@ -105,7 +109,7 @@ def main() -> None:
     slo_fs = gatherer.build_file_set()
 
     pipeline = ConfigReader(args.config).build(slo_fs)
-    pipeline.run()
+    # pipeline.run()
 
     eval(args.eval, args.metadata)
 
