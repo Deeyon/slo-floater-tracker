@@ -17,7 +17,7 @@ def eval(eval_path, metadata_path):
     metadata = pd.read_csv(metadata_path)
 
     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-    video = cv2.VideoWriter("res.mp4", fourcc, 15, (512, 512))
+    video = cv2.VideoWriter("res.mp4", fourcc, 30, (512, 512))
 
     with h5py.File(eval_path, "r") as f:
         tracking = f["TRACKING/tracking"][:]

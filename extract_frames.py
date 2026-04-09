@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 from PIL import Image
 
-file_path = "SLOStream_5_2024.12.16-21.13.12.8962212_0000.h5"
+file_path = "FloaterTracker/data/test.h5"
 
 with h5py.File(file_path, "r") as f:
     def print_tree(name, obj):
