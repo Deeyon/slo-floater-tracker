@@ -7,10 +7,17 @@
     {
       "name": "percentile_normalize",
       "inputs": {
-        "frames": { "id": "slo", "frames_back": 1 }
+        "frames": {
+          "id": "slo",
+          "frames_back": 1
+        }
       },
       "outputs": {
-        "normalized": { "id": "norm_out", "path": "results/norm", "format": "png" }
+        "normalized": {
+          "id": "norm_out",
+          "path": "results/norm",
+          "format": "png"
+        }
       },
       "p_low": 0.0,
       "p_high": 95,
@@ -20,23 +27,38 @@
     {
       "name": "STB",
       "inputs": {
-        "frames": { "id": "norm_out", "frames_back": 3 }
+        "frames": {
+          "id": "norm_out",
+          "frames_back": 3
+        }
       },
       "outputs": {
-        "denoised": { "id": "stb_out", "path": "results/stb", "format": "png" }
+        "denoised": {
+          "id": "stb_out",
+          "path": "results/stb",
+          "format": "png"
+        }
       },
       "sigma_color_min": 10.0,
       "sigma_color_max": 20.0,
       "sigma_space": 2,
-      "sigma_r_boost": 5.0
+      "sigma_r_boost": 5.0,
+      "device": "cuda"
     },
     {
       "name": "image_stabilize",
       "inputs": {
-        "img": { "id": "stb_out", "frames_back": 6 }
+        "img": {
+          "id": "stb_out",
+          "frames_back": 6
+        }
       },
       "outputs": {
-        "stabilized": { "id": "stabilized_out", "path": "results/image_stabilized", "format": "png" }
+        "stabilized": {
+          "id": "stabilized_out",
+          "path": "results/image_stabilized",
+          "format": "png"
+        }
       },
       "max_iters": 50,
       "eps": 1e-4
@@ -49,20 +71,34 @@
       {
         "name": "dinov3",
         "inputs": {
-          "img": { "id": "stabilized_out", "frames_back": 1 }
+          "img": {
+            "id": "stabilized_out",
+            "frames_back": 1
+          }
         },
         "outputs": {
-          "feat": { "id": "dino_feat", "path": "results/dino_feat_large_new", "format": "npy" }
+          "feat": {
+            "id": "dino_feat",
+            "path": "results/dino_feat_large_new",
+            "format": "npy"
+          }
         },
-        "device": "cpu"
+        "device": "cuda"
       },
       {
         "name": "ema_stdmap",
         "inputs": {
-          "feat": { "id": "dino_feat", "frames_back": 8 }
+          "feat": {
+            "id": "dino_feat",
+            "frames_back": 8
+          }
         },
         "outputs": {
-          "stdmap": { "id": "dino_stdmap", "path": "results/dino_ema_stdmap", "format": "png" }
+          "stdmap": {
+            "id": "dino_stdmap",
+            "path": "results/dino_ema_stdmap",
+            "format": "png"
+          }
         },
         "alpha": 0.5,
         "out_size": 512
@@ -70,35 +106,46 @@
       {
         "name": "floater_log_tracker",
         "inputs": {
-          "stdmap": { "id": "dino_stdmap", "frames_back": 1 },
-          "img": { "id": "stabilized_out", "frames_back": 1 }
+          "stdmap": {
+            "id": "dino_stdmap",
+            "frames_back": 1
+          },
+          "img": {
+            "id": "stabilized_out",
+            "frames_back": 1
+          }
         },
         "outputs": {
-          "mask": { "id": "floater_mask", "path": "results/floater_mask", "format": "png" },
-          "vis":  { "id": "floater_vis",  "path": "results/floater_vis_Session1Video1",  "format": "png" }
+          "mask": {
+            "id": "floater_mask",
+            "path": "results/floater_mask",
+            "format": "png"
+          },
+          "vis": {
+            "id": "floater_vis",
+            "path": "results/floater_vis_Session1Video1",
+            "format": "png"
+          }
         },
         "vessel_lambda": 12.0,
         "log_threshold": 0.028,
         "min_area": 45,
-
         "vessel_compete_exp": 2.8,
         "transfer_sigma": 32.0,
         "transfer_max_dist": 75.0,
         "hard_kill_vessels": false,
         "min_transfer_score": 0.15,
-
         "frangi_hard_thresh": 0.82,
         "junction_hard_thresh": 0.48,
-
         "heatmap_decay": 0.68,
         "heatmap_splat_k": 0.52,
         "peak_min_dist": 10,
         "peak_threshold": 0.048,
-
         "top_n": 0,
         "iou_thresh": 0.3,
         "show_debug_labels": true,
-        "font_scale": 0.38
+        "font_scale": 0.38,
+        "device": "cuda"
       }
     ]
   },
