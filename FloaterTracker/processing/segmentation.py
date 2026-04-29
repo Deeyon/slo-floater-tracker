@@ -24,9 +24,10 @@ class Segmentation:
         ready: True if segmentation is not running and min_frames is satisfied.
     """
      
-    def __init__(self, techniques: list[Technique], min_frames: int = 1) -> None:
+    def __init__(self, techniques: list[Technique], min_frames: int = 1, sync: bool = False) -> None:
         self.techniques: list[Technique] = techniques
         self.min_frames: int = min_frames
+        self.sync: bool = sync
         self._running: bool = False
         self._frames_since_last: int = 0
 
@@ -45,5 +46,11 @@ class Segmentation:
             for technique in self.techniques:
                 technique.run()
             self._running = False
-        thread = threading.Thread(target=_worker, daemon=True)
-        thread.start()
+        
+        if self.sync:
+            # Synchronous: run blocking in main thread
+            _worker()
+        else:
+            # Asynchronous: run in background thread
+            thread = threading.Thread(target=_worker, daemon=True)
+            thread.start()

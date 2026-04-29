@@ -112,6 +112,7 @@ class ConfigReader:
         segmentation = Segmentation(
             techniques=seg_techniques,
             min_frames=config.get("segmentation", {}).get("min_frames", 1),
+            sync=config.get("segmentation", {}).get("sync", False),
         )
 
         return FloaterPipeline(

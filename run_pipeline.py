@@ -1,6 +1,7 @@
 import argparse
 import os
 
+from eval_masks import evaluate_masks
 from pipeline.extract import extract_slo
 from pipeline.preprocess import preprocess_frames
 from pipeline.tracking import apply_tracking
@@ -56,6 +57,12 @@ def parse_args():
         default="data/tracked/frames",
         help="Directory for tracked overlay frames (default: data/tracked/frames)",
     )
+    parser.add_argument(
+        "--eval_out_csv",
+        type=str,
+        default="data/eval/mask_metrics.csv",
+        help="Path for per-frame mask evaluation metrics (default: data/eval/mask_metrics.csv)",
+    )
 
     return parser.parse_args()
 
@@ -79,11 +86,11 @@ def main():
     )
 
     # Step 3: Temporal background subtraction
-    print(f"[3/3] Running temporal background subtraction ...")
-    temporal_bg_subtraction(
-        args.preprocessed_frames_dir,
-        args.bg_sub_output_dir,
-    )
+    # print(f"[3/3] Running temporal background subtraction ...")
+    # temporal_bg_subtraction(
+    #     args.preprocessed_frames_dir,
+    #     args.bg_sub_output_dir,
+    # )
 
     # Optional: Apply tracking overlay if tracking .h5 is provided
     if args.tracking_h5 is not None:
@@ -94,6 +101,18 @@ def main():
             args.preprocessed_frames_dir,
             args.tracked_frames_dir,
         )
+
+        print("[+] Evaluating predicted masks ...")
+        metrics = evaluate_masks(
+            tracking_h5=args.tracking_h5,
+            metadata_csv=args.metadata_csv,
+            pred_dir=args.bg_sub_output_dir,
+            out_csv=args.eval_out_csv,
+        )
+        print(f"[=] Frames evaluated: {metrics['frames_evaluated']}/{metrics['frames_total']}")
+        print(f"[=] Mean IoU: {metrics['mean_iou']:.4f}")
+        print(f"[=] Mean Dice: {metrics['mean_dice']:.4f}")
+        print(f"[=] Wrote metrics: {metrics['out_csv']}")
 
     print("Pipeline complete.")
 

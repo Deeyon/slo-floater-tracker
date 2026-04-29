@@ -29,7 +29,6 @@ class File:
     def _mark_failed(self) -> None:
         self.is_defunct = True
         self._ready.set()
-        self.delete()
 
     def delete(self) -> None:
         try:
