@@ -7,6 +7,13 @@ from core.technique import Technique
 
 from techniques.normalize import Normalize
 from techniques.simpleflow import SimpleFlow
+from techniques.image_stablize import SLOStabilize
+from techniques.dinov3 import DINOv3Extract
+from techniques.percentile_normalize import PercentileNormalize
+from techniques.spatiotemporal_bilateral import SpatiotemporalBilateral
+from techniques.ema_stdmap import DinoEmaStdmap
+from techniques.floater_log_tracker import FloaterLogTracker
+from techniques.frangi import FrangiVesselRemoval
 
 
 @dataclass
@@ -23,4 +30,11 @@ class RegistryEntry:
 REGISTRY: dict[str, RegistryEntry] = {
     "normalize": RegistryEntry(cls=Normalize),
     "simple_flow": RegistryEntry(cls=SimpleFlow),
+    "percentile_normalize": RegistryEntry(cls=PercentileNormalize),
+    "STB": RegistryEntry(cls=SpatiotemporalBilateral),
+    "dinov3": RegistryEntry(cls=DINOv3Extract),
+    "image_stabilize": RegistryEntry(cls=SLOStabilize),
+    "ema_stdmap": RegistryEntry(cls=DinoEmaStdmap),
+    "floater_log_tracker": RegistryEntry(cls=FloaterLogTracker),
+    "frangi": RegistryEntry(cls=FrangiVesselRemoval)
 }
