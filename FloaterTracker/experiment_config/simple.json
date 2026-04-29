@@ -14,24 +14,26 @@
             },
             "min": 0.0,
             "max": 255.0
+        },
+        {
+            "name": "flow",
+            "inputs": {
+                "frames": {"id": "norm_out", "frames_back": 1}
+            },
+            "outputs": {
+                "flow": {"id": "flow", "path": "results/flow", "format": "png"},
+                "output": {"id": "masks", "path": "results/output", "format": "png"}
+            }
         }
     ],
     "postprocess": [],
     "segmentation": {
-        "min_frames": 999999,
-        "techniques": []
+        "min_frames": 1,
+        "techniques": [
+        ]
     },
     "tracker": {
         "techniques": [
-            {
-                "name": "simple_flow",
-                "inputs": {
-                    "frames": {"id": "norm_out", "frames_back": 2}
-                },
-                "outputs": {
-                    "flow": {"id": "flow_out", "path": "results/flow", "format": "png"}
-                }
-            }
         ]
     }
 }
