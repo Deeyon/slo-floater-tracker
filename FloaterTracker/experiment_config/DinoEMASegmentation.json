@@ -43,7 +43,7 @@
       "sigma_color_max": 20.0,
       "sigma_space": 2,
       "sigma_r_boost": 5.0,
-      "device": "cuda"
+      "device": "cpu"
     },
     {
       "name": "image_stabilize",
@@ -83,7 +83,7 @@
             "format": "npy"
           }
         },
-        "device": "cuda"
+        "device": "cpu"
       },
       {
         "name": "ema_stdmap",
@@ -123,7 +123,7 @@
           },
           "vis": {
             "id": "floater_vis",
-            "path": "results/floater_vis_Session1Video1",
+            "path": "results/DinoV3MethodFinalOutput",
             "format": "png"
           }
         },

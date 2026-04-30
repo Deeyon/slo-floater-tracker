@@ -96,8 +96,8 @@ def eval(eval_path, metadata_path):
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("stream", type=str)
-    parser.add_argument("eval", type=str)
-    parser.add_argument("metadata", type=str)
+    parser.add_argument("eval", type=str, nargs="?", default=None)
+    parser.add_argument("metadata", type=str, nargs="?", default=None)
     parser.add_argument("--config", type=str, default="experiment_config/simple.json")
 
     args = parser.parse_args()
@@ -109,9 +109,9 @@ def main() -> None:
     slo_fs = gatherer.build_file_set()
 
     pipeline = ConfigReader(args.config).build(slo_fs)
-    # pipeline.run()
+    pipeline.run()
 
-    eval(args.eval, args.metadata)
+    # eval(args.eval, args.metadata)
 
 if __name__ == "__main__":
     main()
